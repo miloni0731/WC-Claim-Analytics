@@ -1,5 +1,4 @@
-# WC-Claim-Analytics
-# Workers' Compensation High-Cost Claims Prediction 🎯
+# WC-Claim-Analytics 🎯
 
 > Machine learning solution achieving **99.4% recall** in predicting high-cost workers' compensation claims for proactive risk management.
 
