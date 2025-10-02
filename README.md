@@ -235,7 +235,7 @@ print(f"High-cost probability: {probability:.1%}")
 
 ## 📄 Documentation
 
-- **Detailed Report:** `MILONI PANCHAL_CASE STUDY_SOLUTION.docx`
+- **Detailed Report:** `MILONI PANCHAL_CASE STUDY_SOLUTION.pdf`
 - **Notebooks:** Comprehensive markdown explanations in each `.ipynb`
 - **Code Comments:** Inline documentation throughout
 
