@@ -52,9 +52,11 @@ App opens at `http://localhost:8501`
 ```
 WC-Claim-Analytics/
 │
-├── fapp.py                              # Streamlit web application
+├── fapp.py (Challenge2)                 # Streamlit web application
 │
-├── CS_preprocess                        # Preprocessing                          
+├── CS_preprocess.ipynb                  # Preprocessing
+│
+├── Challenge1.ipynb                     # Objective 1.1 - 1.4                        
 │
 ├── final_output/
 │   ├── best_model.pkl                   # Trained XGBoost model
