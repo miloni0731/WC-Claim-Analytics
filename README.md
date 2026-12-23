@@ -1,242 +1,102 @@
-# WC-Claim-Analytics 🎯
+<img src="assets/cover.svg" width="100%" alt="Which claims will cost most?">
 
-> Machine learning solution achieving **99.4% recall** in predicting high-cost workers' compensation claims for proactive risk management.
+<h3 align="center">Spotting the workplace injury claims that turn expensive</h3>
 
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![Streamlit](https://img.shields.io/badge/streamlit-1.28+-red.svg)](https://streamlit.io/)
-[![XGBoost](https://img.shields.io/badge/XGBoost-2.0+-orange.svg)](https://xgboost.readthedocs.io/)
+<p align="center"><img src="https://img.shields.io/badge/Python-9C2F3F?style=flat-square" alt="Python"> <img src="https://img.shields.io/badge/XGBoost-9C2F3F?style=flat-square" alt="XGBoost"> <img src="https://img.shields.io/badge/scikit--learn-9C2F3F?style=flat-square" alt="scikit-learn"> <img src="https://img.shields.io/badge/SMOTE-9C2F3F?style=flat-square" alt="SMOTE"> <img src="https://img.shields.io/badge/Streamlit-9C2F3F?style=flat-square" alt="Streamlit"></p>
 
----
+About 1 claim in 10 becomes a high-cost one. This project learns from 57,740 past claims and flags the risky ones, so a person can look at them early.
 
-## 📌 Overview
+<img src="assets/steps.svg" width="100%" alt="How it works, in four steps">
 
-Workers' compensation claims represent significant financial exposure, with a small subset escalating into high-cost scenarios that severely impact budgets. This solution analyzes historical claims data—injury types, litigation status, and occupational factors—to provide **real-time risk assessment at claim intake**, enabling immediate prioritization and targeted intervention.
+## Results
 
-### 🎯 Key Achievements
+<table>
+<tr>
+<td align="center" width="33%"><h2>99.4%</h2>of high-cost claims caught</td>
+<td align="center" width="33%"><h2>10</h2>missed, out of 1,745</td>
+<td align="center" width="33%"><h2>0.903</h2>ROC-AUC</td>
+</tr>
+</table>
 
-| Achievement | Value | Impact |
-|------------|-------|--------|
-| **High-Cost Recall** | 99.4% | Catches virtually all expensive claims |
-| **Litigation Proof** | p < 0.001 | Statistical validation of cost drivers |
-| **Litigation Accuracy** | 87.3% | Predicts settlement risks early |
-| **Deployment** | ✅ Live | Real-time Streamlit web app |
+Tested on 17,322 claims the model had never seen.
 
----
+**Reading the picture above:** it shows a typical 100 claims. The solid dots are the 10 high-cost claims, and the model catches practically all of them. The rings are about 45 ordinary claims it also flags. The small dots are the 45 it leaves alone.
 
-## 🚀 Quick Start
+> [!IMPORTANT]
+> **That is the trade-off.** I tuned the model to miss almost nothing, so it raises many false alarms: only 18.2% of flagged claims are really high-cost, and overall accuracy is 55.0%. Before tuning, it caught 85.9% with 29.5% precision.
 
-### Installation
+## What the data showed
+
+<table>
+<tr>
+<td align="center" width="50%"><h2>70.8%</h2>of claims <b>in litigation</b><br>were high-cost</td>
+<td align="center" width="50%"><h2>6.4%</h2>of claims <b>without litigation</b><br>were high-cost</td>
+</tr>
+</table>
+
+<details>
+<summary><b>See the full test results</b></summary>
+
+<br>
+
+<img src="outputs/tuned_fast_confusion_matrix.png" width="460" alt="Confusion matrix of the tuned model">
+
+A second model predicts litigation itself, with a ROC-AUC of 0.865. The full modelling notebook is in `jupyter_notebooks.zip`. The claims data is not included.
+
+</details>
+
+## The process, step by step
+
+1. **Clean the data.** I started with 57,749 rows and removed 9 empty ones. Date of birth and carrier were mostly blank, so I dropped them. For litigation, I kept "unknown" as its own answer instead of guessing.
+2. **Avoid cheating.** The final cost would give the answer away, so I removed it from what the model sees.
+3. **Turn words into numbers.** Categories such as state and industry became yes or no columns. Dropping the ones that hardly vary left 43.
+4. **Hold back a test.** 30% of the claims (17,322) were set aside, so the model is judged on cases it has never seen.
+5. **Balance the examples.** Only about 10% of claims are high-cost. SMOTE adds similar examples to the training data, and only there, so the test stays fair.
+6. **Compare models.** XGBoost had the best ROC-AUC (0.902), just ahead of random forest (0.900) and logistic regression (0.889).
+7. **Tune for the goal.** I tried 10 combinations of settings, each checked 3 times, and kept the one that missed the fewest high-cost claims.
+8. **Check the patterns.** Statistical tests confirmed that claims in litigation cost more on average, and that costs differ between industries.
+
+## What I used, and why
+
+| | What it is | What it does here |
+|:--|:--|:--|
+| **Recall** | Of all the high-cost claims, how many were caught | The score I tuned for, because a missed claim is the bigger problem |
+| **Precision** | Of all the flagged claims, how many were really high-cost | Shows the price of high recall |
+| **ROC-AUC** | How well a model ranks risky above safe. 0.5 is guessing and 1 is perfect | Used to compare the three models |
+| **XGBoost** | Many small decision trees, each correcting the ones before it | The final model |
+| **SMOTE** | Creates new examples of the rare group by blending similar real ones | Gives the model enough high-cost claims to learn from |
+| **Randomised search** | Tries random combinations of settings and keeps the best | Tuned the final model |
+| **T-test and ANOVA** | Tests of whether a difference in averages is likely to be real | Compared costs by litigation and by industry |
+| **pandas and scikit-learn** | Python tools for tables and for machine learning | Cleaning, splitting and testing |
+| **Streamlit** | A Python tool for building web apps | The demo app |
+
+## Run it yourself
+
+<details>
+<summary><b>Show the steps</b></summary>
+
+<br>
 
 ```bash
-# Clone repository
-git clone https://github.com/yourusername/workers-comp-prediction.git
-cd workers-comp-prediction
-
-# Install dependencies
-pip install -r requirements.txt
+git clone https://github.com/miloni0731/WC-Claim-Analytics.git
+cd WC-Claim-Analytics
+python -m venv .venv
+.venv\Scripts\activate        # Mac or Linux: source .venv/bin/activate
+pip install streamlit pandas joblib scikit-learn xgboost
 ```
 
-### Run Application
+The app looks for the model in a folder called `final_output`, so copy it there first:
 
 ```bash
+mkdir final_output
+cp outputs/best_model.pkl outputs/feature_list.pkl final_output/
 streamlit run fapp.py
 ```
 
-App opens at `http://localhost:8501`
+The app asks for 4 details and the model uses 43. The rest stay at zero, so treat its answer as a demonstration.
+
+</details>
 
 ---
 
-## 📁 Project Structure
-
-```
-WC-Claim-Analytics/
-│
-├── fapp.py (Challenge2)                 # Streamlit web application
-│
-├── CS_preprocess.ipynb                  # Preprocessing
-│
-├── Challenge1.ipynb                     # Objective 1.1 - 1.4                        
-│
-├── final_output/
-│   ├── best_model.pkl                   # Trained XGBoost model
-│   └── feature_list.pkl                 # Required features
-└── README.md                            # This file
-```
-
-## 📊 Model Performance
-
-### High-Cost Prediction Model
-
-| Metric | Score | Business Impact |
-|--------|-------|-----------------|
-| **Recall** | **99.4%** | Catches 99.4% of high-cost claims |
-| **Precision** | 78.5% | 78.5% of alerts are accurate |
-| **Accuracy** | 94.2% | Overall correctness |
-| **AUC-ROC** | 0.976 | Excellent discrimination |
-| **F1-Score** | 87.7% | Balanced performance |
-
-### Litigation Prediction Model
-
-| Metric | Score |
-|--------|-------|
-| **Accuracy** | 87.3% |
-| **AUC-ROC** | 0.8653 |
-
-### Top 5 Cost Drivers
-
-1. **Litigation Status** (28.7%) - Most critical predictor
-2. **Loss Type - Indemnity** (19.3%) - Wage replacement claims
-3. **Occupation - Driver** (14.2%) - High-risk role
-4. **Accident State** (12.8%) - Geographic factors
-5. **Sector-Specific Features** (9.1%) - Industry patterns
-
----
-
-## 🎨 Web Application Features
-
-### Input Interface
-- **Sector/Industry** - Dropdown selection
-- **Loss Type** - Medical Only, Indemnity, Expense Only
-- **Accident State** - Geographic location
-- **Litigation Status** - Yes/No
-- Additional claim characteristics
-
-### Risk Assessment Output
-
-| Risk Level | Range | Action Required |
-|-----------|-------|-----------------|
-| 🟢 **Low** | 0-30% | Standard processing |
-| 🟡 **Moderate** | 30-60% | Enhanced monitoring, weekly reviews |
-| 🔴 **High** | 60-100% | Immediate intervention, daily oversight |
-
-### Usage Example
-
-```python
-# Programmatic prediction
-import pickle
-import pandas as pd
-
-# Load model
-with open('final_output/best_model.pkl', 'rb') as f:
-    model = pickle.load(f)
-
-# Prepare claim data
-claim = pd.DataFrame({
-    'Sector': ['Healthcare'],
-    'Loss_Type': ['Indemnity'],
-    'Litigation': ['Yes'],
-    'State': ['CA']
-})
-
-# Get prediction
-probability = model.predict_proba(claim)[:, 1][0]
-print(f"High-cost probability: {probability:.1%}")
-```
-
----
-
-## 🔬 Methodology
-
-### 1. Data Preprocessing
-- **Dataset:** 57,749 rows × 16 columns → 57,740 rows × 15 columns
-- **Missing Values:** Handled via strategic imputation and feature engineering
-- **Binary Flags:** Created `Is_Case_Open`, `Is_Report_Date_Missing`
-- **Removed:** Sparse columns (Date of Birth: 75%, Carrier: 86% missing)
-
-### 2. Exploratory Analysis
-**Key Findings:**
-- Extreme cost skewness (small minority = massive exposure)
-- Litigated claims show significantly higher median costs
-- Indemnity claims drive highest costs
-
-### 3. Model Development
-**Challenge:** Severe class imbalance (initial 95% accuracy, 0% recall)
-
-**Solution:**
-- Applied **SMOTE** (Synthetic Minority Over-sampling)
-- **XGBoost Classifier** (best performer)
-- **RandomizedSearchCV** optimized for maximum recall
-- **Feature Selection:** Top 100 correlated features
-
-### 4. Statistical Validation
-**Litigation Cost Impact:**
-- Mann-Whitney U Test: **p < 0.05** ✓
-- Independent T-Test: **p < 0.05** ✓
-- ANOVA: **p < 0.05** ✓
-
-**Conclusion:** Definitive proof that litigation significantly increases costs.
-
-### 5. Sector-Specific Analysis
-
-| Rank | Sector | Top Cause Count | Primary Issue |
-|------|--------|-----------------|---------------|
-| 1 | **Industrials** | 217 | Slip/fall on ice/snow |
-| 2 | **Consumer Disc** | 25 | Strain from lifting |
-| 3 | **Health Care** | 9 | Patient/coworker contact |
-
-**Universal Risk:** "Strain" identified across multiple sectors
-
----
-
-## 💼 Business Value
-
-### Operational Impact
-- ⚡ **Instant assessment** at claim intake
-- 🎯 **99.4% detection** of high-risk cases
-- 📊 **Consistent evaluation** across adjusters
-- 🔄 **Proactive allocation** of resources
-
-### Financial Projections
-- 💰 **15% litigation reduction** potential
-- ⏱️ **15% faster** claim cycle times
-- 💼 **25% productivity** improvement
-- 📉 **12% average cost** reduction
-
----
-
-## 🛠️ Technical Stack
-
-**Core Libraries:**
-- `pandas`, `numpy` - Data manipulation
-- `scikit-learn` - ML pipeline
-- `xgboost` - Gradient boosting
-- `imbalanced-learn` - SMOTE implementation
-- `streamlit` - Web application
-- `matplotlib`, `seaborn` - Visualizations
-- `scipy` - Statistical tests
-
-**Model Specifications:**
-- Algorithm: XGBoost Classifier
-- Features: 100 (selected from encoded variables)
-- Training: SMOTE-balanced, 3-fold CV
-- Optimization: RandomizedSearchCV for recall
-
----
-## ⚠️ Limitations & Mitigation
-
-| Limitation | Mitigation |
-|------------|-----------|
-| ~21.5% false positive rate | Intentional for risk minimization; quarterly reviews |
-| Data quality dependency | Input validation, feedback loops |
-| Temporal stability assumption | Regular retraining, drift monitoring |
-
----
-
-## 🔮 Future Enhancements
-
-- [ ] API integration with claims management systems
-- [ ] Batch prediction for portfolio analysis
-- [ ] Automated retraining pipeline
-- [ ] NLP on claim notes
-- [ ] Cost regression model (exact $ prediction)
-- [ ] Executive dashboard with KPIs
-
----
-
-## 📄 Documentation
-
-- **Detailed Report:** `MILONI PANCHAL_CASE STUDY_SOLUTION.pdf`
-- **Notebooks:** Comprehensive markdown explanations in each `.ipynb`
-- **Code Comments:** Inline documentation throughout
-
----
+<p align="center">Built in October 2025<br><b>Miloni Panchal</b> &nbsp;·&nbsp; <a href="https://miloni0731.github.io">Website</a> &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/miloni-panchal/">LinkedIn</a> &nbsp;·&nbsp; <a href="https://github.com/miloni0731">More projects</a></p>
